@@ -136,7 +136,7 @@ func setupCBContainer(c *config.Dcp, ctx context.Context, version string) (testc
 }
 
 func insertDataToContainer(c *config.Dcp, t *testing.T, iteration int, chunkSize int, bulkSize int) {
-	logger.Log.Info("mock data stream started with iteration=%v", iteration)
+	logger.Log.Info("mock data stream started", "iteration", iteration)
 
 	client := couchbase.NewClient(c)
 
@@ -191,7 +191,7 @@ func insertDataToContainer(c *config.Dcp, t *testing.T, iteration int, chunkSize
 
 	client.Close()
 
-	logger.Log.Info("mock data stream finished with totalSize=%v", iteration)
+	logger.Log.Info("mock data stream finished", "totalSize", iteration)
 }
 
 func testTraces(ctx *models.ListenerContext) {
@@ -227,7 +227,7 @@ func testWithTraces(t *testing.T, c *config.Dcp) {
 			val := int(counter.Add(1))
 
 			if val%notifySize == 0 {
-				logger.Log.Info("%v/%v processed", val/notifySize, totalNotify)
+				logger.Log.Info("events processed", "completed", val/notifySize, "total", totalNotify)
 			}
 
 			if val == mockDataSize {
@@ -251,7 +251,7 @@ func testWithTraces(t *testing.T, c *config.Dcp) {
 
 	dcp.Start()
 
-	logger.Log.Info("mock data stream finished with totalSize=%v", counter.Load())
+	logger.Log.Info("mock data stream finished", "totalSize", counter.Load())
 }
 
 func TestDcpWithTraces(t *testing.T) {
