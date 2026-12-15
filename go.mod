@@ -3,7 +3,7 @@ module github.com/Trendyol/otel-go-dcp
 go 1.26.0
 
 require (
-	github.com/Trendyol/go-dcp v1.4.1
+	github.com/Trendyol/go-dcp v1.4.5
 	github.com/sethvargo/go-envconfig v1.3.0
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0
