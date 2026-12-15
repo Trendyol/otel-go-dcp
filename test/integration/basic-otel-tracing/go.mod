@@ -5,9 +5,9 @@ go 1.26.0
 replace github.com/Trendyol/otel-go-dcp => ../../../.
 
 require (
-	github.com/Trendyol/go-dcp v1.4.1
+	github.com/Trendyol/go-dcp v1.4.5
 	github.com/Trendyol/otel-go-dcp v0.0.1
-	github.com/couchbase/gocbcore/v10 v10.10.0
+	github.com/couchbase/gocbcore/v10 v10.10.1
 	github.com/docker/docker v27.1.1+incompatible
 	github.com/docker/go-connections v0.5.0
 	github.com/testcontainers/testcontainers-go v0.33.0
