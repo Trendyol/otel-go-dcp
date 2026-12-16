@@ -1,30 +1,62 @@
-.PHONY: default test
+.PHONY: default init clean linter lint lint-changed fmt test test-integration coverage build-examples compose compose-down tidy
 
-default: init
+default: test
 
 init:
 	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
-	go install golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@v0.53.0
 
 clean:
-	rm -rf ./build
+	rm -rf ./bin ./build coverage.out coverage.txt coverage.html
 
 linter:
-	fieldalignment -fix ./...
 	golangci-lint run -c .golangci.yml --timeout=5m -v --fix
+	(cd test/integration/basic-otel-tracing && golangci-lint run --config=../../../.golangci.yml --timeout=5m -v --fix .)
 
 lint:
 	golangci-lint run -c .golangci.yml --timeout=5m -v
+	(cd test/integration/basic-otel-tracing && golangci-lint run --config=../../../.golangci.yml --timeout=5m -v .)
+
+lint-changed:
+	golangci-lint run -c .golangci.yml --new-from-rev=HEAD --timeout=5m
+	(cd test/integration/basic-otel-tracing && golangci-lint run --config=../../../.golangci.yml --new-from-rev=HEAD --timeout=5m .)
+
+fmt:
+	golangci-lint fmt -c .golangci.yml
+	(cd test/integration/basic-otel-tracing && golangci-lint fmt --config=../../../.golangci.yml .)
 
 test:
-	go test ./... .
+	go test -race -count=1 ./...
+
+test-integration:
+	(cd test/integration/basic-otel-tracing && \
+		OTEL_SERVICE_NAME=$${OTEL_SERVICE_NAME:-otel-go-dcp-integration} \
+		OTEL_SERVICE_NAMESPACE=$${OTEL_SERVICE_NAMESPACE:-integration} \
+		OTEL_SERVICE_VERSION=$${OTEL_SERVICE_VERSION:-1.0.0} \
+		OTEL_EXPORTER_OTLP_ENDPOINT=$${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4317} \
+		OTEL_TRACES_SAMPLER_ARG=$${OTEL_TRACES_SAMPLER_ARG:-1.0} \
+		OTEL_BSP_SCHEDULE_DELAY=$${OTEL_BSP_SCHEDULE_DELAY:-200ms} \
+		go test -v -race -count=1 -timeout=10m .)
+
+coverage:
+	go test -race -covermode=atomic -coverprofile=coverage.out ./...
+	go tool cover -func=coverage.out
+
+build-examples:
+	@for dir in example/*; do \
+		[ -f "$$dir/go.mod" ] || continue; \
+		echo "Building $$dir"; \
+		(cd "$$dir" && go build -o /dev/null ./...) || exit 1; \
+	done
+
+compose:
+	docker compose up --wait --build --force-recreate --remove-orphans
+
+compose-down:
+	docker compose down -v --remove-orphans
 
 tidy:
 	go mod tidy
-	cd test/integration/basic-otel-tracing && go mod tidy
-
-create-tracing-infra:
-	bash scripts/create_tracing_infra.sh
-
-delete-tracing-infra:
-	bash scripts/delete_tracing_infra.sh
+	@for dir in example/* test/integration/basic-otel-tracing; do \
+		[ -f "$$dir/go.mod" ] || continue; \
+		(cd "$$dir" && go mod tidy) || exit 1; \
+	done
