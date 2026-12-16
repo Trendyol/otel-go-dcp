@@ -1,0 +1,21 @@
+services:
+  couchbase:
+    build:
+      context: test/couchbase
+    ports:
+      - "8091:8091"
+      - "11210:11210"
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/cb-ready && curl -sf -u user:password http://127.0.0.1:8091/pools/default/buckets/dcp-test > /dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+      start_period: 15s
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "16686:16686"
+      - "13133:13133"
